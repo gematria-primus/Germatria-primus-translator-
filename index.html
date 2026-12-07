@@ -80,7 +80,8 @@
     <div class="controls">
       <label><input type="checkbox" id="useDigraphs" checked /> Compress digraphs (TH, ING, EA, IO, etc.)</label>
       <label><input type="checkbox" id="cicadaPunct" checked /> Cicada punctuation (- and .)</label>
-      <button class="btn secondary" onclick="copyRunes()">Copy Runes</button>
+      <label><input type="checkbox" id="primeMode" /> Show individual prime values (hard mode)</label>
+      <button class="btn secondary" onclick="copyRunes()">Copy Output</button>
     </div>
     <div id="output" class="output-box"></div>
     <div class="stats">
@@ -161,18 +162,25 @@
       const raw = document.getElementById("input").value.toUpperCase();
       const useDigraphs = document.getElementById("useDigraphs").checked;
       const cicadaPunct = document.getElementById("cicadaPunct").checked;
-      let out = "";
+      const primeMode = document.getElementById("primeMode").checked;
+      let runeOut = "";
+      let primeOut = "";
       let sum = 0;
       let count = 0;
+
+      function appendMapped(runes, primes) {
+        runeOut += runes;
+        primeOut += primes.map(value => `[${value}]`).join("");
+        sum += primes.reduce((total, value) => total + value, 0);
+        count += primes.length;
+      }
 
       for (let i = 0; i < raw.length; ) {
         let matched = false;
         if (useDigraphs) {
           for (const [seq, rune, prime] of DIGRAPHS) {
             if (raw.startsWith(seq, i)) {
-              out += rune;
-              sum += prime;
-              count++;
+              appendMapped(rune, [prime]);
               i += seq.length;
               matched = true;
               break;
@@ -183,18 +191,22 @@
 
         const ch = raw[i];
         if (SINGLE_MAP[ch]) {
-          out += SINGLE_MAP[ch][0];
-          sum += SINGLE_MAP[ch][1];
-          count += SINGLE_MAP[ch][0].length;
+          const [runes, prime] = SINGLE_MAP[ch];
+          // Q is represented by two runes, so show both individual prime values.
+          const primes = ch === "Q" ? [13, 19] : [prime];
+          appendMapped(runes, primes);
         } else if (ch === " ") {
-          out += cicadaPunct ? "-" : " ";
+          const separator = cicadaPunct ? "-" : " ";
+          runeOut += separator;
+          primeOut += separator;
         } else {
-          out += ch;
+          runeOut += ch;
+          primeOut += ch;
         }
         i++;
       }
 
-      document.getElementById("output").textContent = out;
+      document.getElementById("output").textContent = primeMode ? primeOut : runeOut;
       document.getElementById("runeCount").textContent = count;
       document.getElementById("primeSum").textContent = sum;
     }
@@ -239,6 +251,7 @@
     document.getElementById("input").addEventListener("input", transcribe);
     document.getElementById("useDigraphs").addEventListener("change", transcribe);
     document.getElementById("cicadaPunct").addEventListener("change", transcribe);
+    document.getElementById("primeMode").addEventListener("change", transcribe);
     renderCard();
   </script>
 </body>
