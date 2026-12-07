@@ -22,7 +22,7 @@
     h1, h2 { margin-top: 0; font-weight: 600; }
     h1 { color: var(--accent); font-size: 1.6rem; }
     h2 { font-size: 1.15rem; margin-bottom: 12px; color: #fff; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
     .tab-btn {
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
       padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500;
@@ -70,6 +70,7 @@
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('transcriber', this)">Live Transcriber</button>
     <button class="tab-btn" onclick="switchTab('table', this)">29-Rune Reference</button>
+    <button class="tab-btn" onclick="switchTab('alphabetical', this)">Alphabetical Study</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">Flashcards</button>
   </div>
 
@@ -94,6 +95,12 @@
   <div id="table" class="panel">
     <h2>The 29 Anglo-Saxon Futhorc Runes</h2>
     <div id="runeGrid" class="grid"></div>
+  </div>
+
+  <!-- ALPHABETICAL STUDY PANEL -->
+  <div id="alphabetical" class="panel">
+    <h2>Study in Alphabetical Order</h2>
+    <div id="alphabeticalGrid" class="grid"></div>
   </div>
 
   <!-- FLASHCARDS PANEL -->
@@ -192,7 +199,6 @@
         const ch = raw[i];
         if (SINGLE_MAP[ch]) {
           const [runes, prime] = SINGLE_MAP[ch];
-          // Q is represented by two runes, so show both individual prime values.
           const primes = ch === "Q" ? [13, 19] : [prime];
           appendMapped(runes, primes);
         } else if (ch === " ") {
@@ -229,6 +235,50 @@
       div.className = "rune-card";
       div.innerHTML = `<span class="rune-char">${r.rune}</span><div class="rune-latin">${r.latin}</div><div class="rune-meta">Idx ${r.index} • Prime ${r.prime}</div>`;
       grid.appendChild(div);
+    });
+
+    // Populate alphabetical study grid
+    const alphabeticalGrid = document.getElementById("alphabeticalGrid");
+    const alphabeticRunes = [
+      { rune: "ᚪ", latin: "A", prime: 97, index: 24 },
+      { rune: "ᚫ", latin: "AE", prime: 101, index: 25 },
+      { rune: "ᛒ", latin: "B", prime: 61, index: 17 },
+      { rune: "ᚳ", latin: "C / K", prime: 13, index: 5 },
+      { rune: "ᛞ", latin: "D", prime: 89, index: 23 },
+      { rune: "ᛖ", latin: "E", prime: 67, index: 18 },
+      { rune: "ᛠ", latin: "EA", prime: 109, index: 28 },
+      { rune: "ᛇ", latin: "EO", prime: 41, index: 12 },
+      { rune: "ᚠ", latin: "F", prime: 2, index: 0 },
+      { rune: "ᚷ", latin: "G", prime: 17, index: 6 },
+      { rune: "ᚻ", latin: "H", prime: 23, index: 8 },
+      { rune: "ᛡ", latin: "IA / IO", prime: 107, index: 27 },
+      { rune: "ᛁ", latin: "I", prime: 31, index: 10 },
+      { rune: "ᛄ", latin: "J", prime: 37, index: 11 },
+      { rune: "ᚳ", latin: "C / K", prime: 13, index: 5 },
+      { rune: "ᛚ", latin: "L", prime: 73, index: 20 },
+      { rune: "ᛗ", latin: "M", prime: 71, index: 19 },
+      { rune: "ᚾ", latin: "N", prime: 29, index: 9 },
+      { rune: "ᛝ", latin: "NG / ING", prime: 79, index: 21 },
+      { rune: "ᚩ", latin: "O", prime: 7, index: 3 },
+      { rune: "ᛟ", latin: "OE", prime: 83, index: 22 },
+      { rune: "ᛈ", latin: "P", prime: 43, index: 13 },
+      { rune: "ᚳᚹ", latin: "Q", prime: 32, index: null },
+      { rune: "ᚱ", latin: "R", prime: 11, index: 4 },
+      { rune: "ᛋ", latin: "S / Z", prime: 53, index: 15 },
+      { rune: "ᛏ", latin: "T", prime: 59, index: 16 },
+      { rune: "ᚦ", latin: "TH", prime: 5, index: 2 },
+      { rune: "ᚢ", latin: "U / V", prime: 3, index: 1 },
+      { rune: "ᚹ", latin: "W", prime: 19, index: 7 },
+      { rune: "ᛉ", latin: "X", prime: 47, index: 14 },
+      { rune: "ᚣ", latin: "Y", prime: 103, index: 26 },
+      { rune: "ᛋ", latin: "S / Z", prime: 53, index: 15 }
+    ];
+
+    alphabeticRunes.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "rune-card";
+      div.innerHTML = `<span class="rune-char">${r.rune}</span><div class="rune-latin">${r.latin}</div><div class="rune-meta">${r.index === null ? "Encoded" : `Idx ${r.index}`} • Prime ${r.prime}</div>`;
+      alphabeticalGrid.appendChild(div);
     });
 
     // Flashcard logic
